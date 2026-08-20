@@ -1,0 +1,16 @@
+[
+  {
+    "product_name": "Aurora Wireless Headphones",
+    "price": {
+      "value": 172.4,
+      "currency": "USD",
+      "symbol": "$"
+    },
+    "description": "Over-ear wireless headphones with 40 mm drivers, 32 hours of battery, and memory-foam cups that disappear on long sessions. Asoft matte finish keeps fingerprints off and the folding hinge makes them easy to toss in a bag.",
+    "image_url": "https://loremflickr.com/800/800/headphones,audio?lock=0011&v=134",
+    "rating": 4.1,
+    "input": {
+      "url": "https://shopalto.xyz/product/aurora-wireless-headphones"
+    }
+  }
+]
