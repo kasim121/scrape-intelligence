@@ -70,12 +70,15 @@ ThemeData _buildTheme(AppPalette palette, Brightness brightness) {
         backgroundColor: palette.gold,
         foregroundColor: palette.onGold,
         disabledBackgroundColor:
-            isDark ? palette.gold.withValues(alpha: 0.14) : palette.deep,
+            isDark ? palette.gold.withValues(alpha: 0.22) : palette.gold,
         disabledForegroundColor:
-            isDark ? palette.gold.withValues(alpha: 0.85) : palette.body,
+            isDark ? palette.gold : palette.onGold,
         minimumSize: const Size.fromHeight(52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        side: isDark
+            ? BorderSide.none
+            : BorderSide(color: palette.gold, width: 1.2),
       ),
     ),
     snackBarTheme: SnackBarThemeData(

@@ -26,7 +26,6 @@ class BrightDataClient {
     if (_ownsClient) _http.close();
   }
 
-  /// Same path the Bright Data CLI uses: trigger_immediate → get_result.
   Future<Product> scrape(String url) async {
     if (!AppConfig.hasToken) {
       throw BrightDataException(

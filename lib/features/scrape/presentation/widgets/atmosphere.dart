@@ -11,6 +11,7 @@ class Atmosphere extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         Positioned.fill(child: ColoredBox(color: colors.ink)),
         Positioned.fill(

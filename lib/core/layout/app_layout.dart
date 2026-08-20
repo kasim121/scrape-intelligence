@@ -23,10 +23,10 @@ class AppLayout {
   }
 
   EdgeInsets get headerPadding {
-    if (isCompact) return const EdgeInsets.fromLTRB(14, 8, 8, 2);
-    if (width >= 1400) return const EdgeInsets.fromLTRB(40, 14, 28, 6);
-    if (isExpanded) return const EdgeInsets.fromLTRB(28, 12, 20, 4);
-    return const EdgeInsets.fromLTRB(20, 10, 16, 4);
+    if (isCompact) return const EdgeInsets.fromLTRB(14, 16, 8, 8);
+    if (width >= 1400) return const EdgeInsets.fromLTRB(40, 20, 28, 10);
+    if (isExpanded) return const EdgeInsets.fromLTRB(28, 18, 20, 8);
+    return const EdgeInsets.fromLTRB(20, 16, 16, 8);
   }
 
   EdgeInsets get tabPadding {
@@ -115,8 +115,7 @@ class ProductSplit {
     );
   }
 
-  /// Phone: square frame. Tablet (iPad Mini 768+): taller frame so contain
-  /// can show the whole photo instead of a 360px landscape crop.
+
   static double stackImageHeight(double width) {
     if (width <= 420) return width;
     return math.min(520, width * 0.7);

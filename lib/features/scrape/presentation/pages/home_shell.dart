@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:scrape_intelligence/core/layout/app_layout.dart';
@@ -20,6 +19,7 @@ class HomeShell extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
+          minimum: const EdgeInsets.only(top: 20),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final layout = AppLayout.fromWidth(constraints.maxWidth);
@@ -58,7 +58,7 @@ class HomeShell extends StatelessWidget {
 }
 
 class _BrandHeader extends StatelessWidget {
-  const _BrandHeader();
+  const _BrandHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -66,18 +66,26 @@ class _BrandHeader extends StatelessWidget {
     final layout = AppLayoutScope.of(context);
     final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
-          letterSpacing: -0.5,
-          height: 1.1,
+          letterSpacing: -0.2,
+          height: 1.35,
+          leadingDistribution: TextLeadingDistribution.even,
           fontSize: layout.titleSize,
         );
 
     return Padding(
-      padding: layout.headerPadding,
+      padding: EdgeInsets.fromLTRB(
+        layout.headerPadding.left,
+        24,
+        layout.headerPadding.right,
+        12,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: layout.brandMarkSize,
             height: layout.brandMarkSize,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               gradient: LinearGradient(
@@ -85,29 +93,27 @@ class _BrandHeader extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [colors.gold, colors.mint],
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.gold.withValues(alpha: 0.28),
-                  blurRadius: 18,
-                ),
-              ],
             ),
             child: Icon(
               Icons.hub_outlined,
               color: colors.onGold,
               size: layout.isCompact ? 20 : 22,
             ),
-          )
-              .animate()
-              .fadeIn(duration: 400.ms)
-              .scaleXY(begin: 0.86, curve: Curves.easeOutBack),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Scrape Intelligence', style: titleStyle),
-                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 2),
+                  child: Text(
+                    'Scrape Intelligence',
+                    overflow: TextOverflow.visible,
+                    style: titleStyle,
+                  ),
+                ),
                 Text(
                   layout.isCompact
                       ? 'Bright Data Scraper Studio'
@@ -118,6 +124,7 @@ class _BrandHeader extends StatelessWidget {
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.2,
+                        height: 1.35,
                         color: colors.muted,
                       ),
                 ),
@@ -127,7 +134,7 @@ class _BrandHeader extends StatelessWidget {
           const _ThemeToggle(),
         ],
       ),
-    ).animate().fadeIn(duration: 450.ms).slideY(begin: -0.12, curve: Curves.easeOutCubic);
+    );
   }
 }
 

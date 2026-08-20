@@ -27,7 +27,7 @@ AI coding assistance (Cursor) was used to scaffold the app. The Collector ID, he
 
 ## Prerequisites
 
-- Flutter 3.35+ / Dart 3.9+
+- Flutter 3.35+ / Dart 3.9+ (tested on Flutter 3.47.1 / Dart 3.13.1)
 - Node.js 20+ (only for the Bright Data CLI, via `npx`)
 - A Bright Data account (promo `wemakedevs` in Billing)
 
