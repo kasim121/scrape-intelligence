@@ -7,114 +7,96 @@ import 'package:scrape_intelligence/core/theme/app_colors.dart';
 
 import '../widgets/atmosphere.dart';
 
-class HealPage extends StatelessWidget {
+class HealPage extends StatefulWidget {
   const HealPage({super.key});
 
-  static const _before = '''
-[
-  {
-    "product_name": "Aurora Wireless Headphones",
-    "price": { "value": 172.4, "currency": "USD" }
-  }
-]
-''';
+  @override
+  State<HealPage> createState() => _HealPageState();
+}
+
+class _HealPageState extends State<HealPage> {
+  var _showJson = false;
 
   static const _after = '''
 [
   {
     "product_name": "Aurora Wireless Headphones",
-    "price": {
-      "value": 172.4,
-      "currency": "USD",
-      "symbol": "\$"
-    },
-    "description": "Over-ear wireless headphones with 40 mm drivers, 32 hours of battery, and memory-foam cups that disappear on long sessions. Asoft matte finish keeps fingerprints off and the folding hinge makes them easy to toss in a bag.",
-    "image_url": "https://loremflickr.com/800/800/headphones,audio?lock=0011&v=134",
+    "price": { "value": 172.4, "currency": "USD", "symbol": "\$" },
+    "description": "Over-ear wireless headphones with 40 mm drivers...",
+    "image_url": "https://.../headphones.jpg",
     "rating": 4.1
   }
 ]
 ''';
 
+  static const _fields = <_HealField>[
+    _HealField('Product name', before: true, after: true),
+    _HealField('Price', before: true, after: true),
+    _HealField('Description', before: false, after: true),
+    _HealField('Photo', before: false, after: true),
+    _HealField('Rating', before: false, after: true),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final layout = AppLayoutScope.of(context);
-    final intro = <Widget>[
-      Text(
-        'Self-heal proof',
-        style: TextStyle(
-          fontSize: layout.healTitleSize,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.6,
-        ),
-      )
-          .animate()
-          .fadeIn(duration: 400.ms)
-          .slideY(begin: 0.06, curve: Curves.easeOutCubic),
-      const SizedBox(height: 8),
-      Text(
-        'The collector started with two fields. After heal + approve + auto-save, the same Collector ID returned five fields. Nothing in this Flutter app changed.',
-        style: TextStyle(height: 1.5, color: context.colors.body),
-      ),
-      const SizedBox(height: 22),
-      const _Step(
+    final steps = const [
+      _HealStep(
         n: '1',
-        title: 'Create',
-        body:
-            'bdata scraper create shopalto product page → ${AppConfig.collectorId}',
+        title: 'Set up the collector',
+        body: 'Created a collector for the Aurora product page.',
+        detail: AppConfig.collectorId,
       ),
-      const _Step(
+      _HealStep(
         n: '2',
-        title: 'Run',
-        body: 'Only product_name and price came back.',
+        title: 'First run came back incomplete',
+        body: 'Only the name and price were captured.',
+        callout:
+            'Why: the description, photo, and rating load in after a script runs on the page. The first pass didn’t wait for that, so those fields came back empty.',
       ),
-      const _Step(
+      _HealStep(
         n: '3',
-        title: 'Heal',
-        body:
-            'Asked Scraper Studio to add description, image_url, and rating in place.',
+        title: 'Healed it',
+        body: 'Asked it to also grab the description, photo, and rating.',
       ),
-      const _Step(
+      _HealStep(
         n: '4',
-        title: 'Approve + save',
-        body:
-            'bdata scraper heal … --auto-approve --auto-save  then completed save_new_template.',
+        title: 'Saved the fix',
+        body: 'Confirmed the changes so future runs remember them.',
       ),
     ];
+
+    final timeline = _HealTimeline(steps: steps);
+    final changed = _WhatChangedCard(
+      fields: _fields,
+      showJson: _showJson,
+      json: _after,
+      onToggleJson: () => setState(() => _showJson = !_showJson),
+    );
 
     if (layout.useDesktopDash) {
       return Padding(
         padding: layout.pagePadding,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: layout.desktopRailWidth,
-              child: ListView(children: intro),
-            ),
-            const SizedBox(width: 24),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              width: layout.desktopRailWidth + 24,
+              child: ListView(
                 children: [
-                  Expanded(
-                    child: _JsonPane(
-                      title: 'BEFORE  ·  2 fields',
-                      json: _before,
-                      accent: const Color(0xFFFF8B8B),
-                      fill: true,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _JsonPane(
-                      title: 'AFTER  ·  5 fields',
-                      json: _after,
-                      accent: context.colors.mint,
-                      fill: true,
-                    ),
-                  ),
+                  timeline
+                      .animate()
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: 0.06, curve: Curves.easeOutCubic),
                 ],
               ),
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: changed
+                  .animate()
+                  .fadeIn(delay: 80.ms, duration: 420.ms)
+                  .slideY(begin: 0.04, delay: 80.ms),
             ),
           ],
         ),
@@ -123,107 +105,155 @@ class HealPage extends StatelessWidget {
 
     return ListView(
       padding: layout.pagePadding,
-      cacheExtent: 2000,
       children: [
-        ...intro,
-        const SizedBox(height: 8),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = AppLayout.fromWidth(constraints.maxWidth).healSideBySide;
-            final before = _JsonPane(
-              title: 'BEFORE  ·  2 fields',
-              json: _before,
-              accent: const Color(0xFFFF8B8B),
-            );
-            final after = _JsonPane(
-              title: 'AFTER  ·  5 fields',
-              json: _after,
-              accent: context.colors.mint,
-            );
-            if (wide) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: before),
-                  const SizedBox(width: 12),
-                  Expanded(child: after),
-                ],
-              );
-            }
-            return Column(children: [before, const SizedBox(height: 12), after]);
-          },
-        ),
+        timeline,
+        const SizedBox(height: 16),
+        changed,
       ],
     );
   }
 }
 
-class _Step extends StatelessWidget {
-  const _Step({
+class _HealField {
+  const _HealField(this.label, {required this.before, required this.after});
+
+  final String label;
+  final bool before;
+  final bool after;
+}
+
+class _HealStep {
+  const _HealStep({
     required this.n,
     required this.title,
     required this.body,
+    this.detail,
+    this.callout,
   });
 
   final String n;
   final String title;
   final String body;
+  final String? detail;
+  final String? callout;
+}
+
+class _HealTimeline extends StatelessWidget {
+  const _HealTimeline({required this.steps});
+
+  final List<_HealStep> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          _HealStepRow(step: steps[i], last: i == steps.length - 1),
+      ],
+    );
+  }
+}
+
+class _HealStepRow extends StatelessWidget {
+  const _HealStepRow({required this.step, required this.last});
+
+  final _HealStep step;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
+          SizedBox(
             width: 28,
-            height: 28,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [colors.gold, const Color(0xFFD7A63A)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.gold.withValues(alpha: 0.35),
-                  blurRadius: 10,
+            child: Column(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.gold.withValues(alpha: 0.18),
+                    border: Border.all(color: colors.gold.withValues(alpha: 0.7)),
+                  ),
+                  child: Text(
+                    step.n,
+                    style: TextStyle(
+                      color: colors.gold,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 12,
+                    ),
+                  ),
                 ),
+                if (!last)
+                  Expanded(
+                    child: Container(
+                      width: 1,
+                      margin: const EdgeInsets.symmetric(vertical: 4),
+                      color: colors.line,
+                    ),
+                  ),
               ],
-            ),
-            child: Text(
-              n,
-              style: TextStyle(
-                color: colors.onGold,
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-              ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: GlowPanel(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
+                    step.title,
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 15,
+                      fontSize: 16,
+                      height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    body,
+                    step.body,
                     style: TextStyle(
                       color: colors.body,
                       height: 1.45,
                     ),
                   ),
+                  if (step.detail != null) ...[
+                    const SizedBox(height: 8),
+                    SelectableText(
+                      step.detail!,
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        color: colors.muted,
+                      ),
+                    ),
+                  ],
+                  if (step.callout != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: colors.deep.withValues(alpha: 0.8),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: colors.line),
+                      ),
+                      child: Text(
+                        step.callout!,
+                        style: TextStyle(
+                          color: colors.body,
+                          height: 1.5,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -234,68 +264,247 @@ class _Step extends StatelessWidget {
   }
 }
 
-class _JsonPane extends StatelessWidget {
-  const _JsonPane({
-    required this.title,
+class _WhatChangedCard extends StatelessWidget {
+  const _WhatChangedCard({
+    required this.fields,
+    required this.showJson,
     required this.json,
-    required this.accent,
-    this.fill = false,
+    required this.onToggleJson,
   });
 
-  final String title;
+  final List<_HealField> fields;
+  final bool showJson;
   final String json;
-  final Color accent;
-  final bool fill;
+  final VoidCallback onToggleJson;
 
   @override
   Widget build(BuildContext context) {
-    final body = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: SelectableText(
-        json.trim(),
-        style: TextStyle(
-          fontSize: AppLayoutScope.of(context).isCompact ? 11 : 12,
-          height: 1.5,
-          fontFamily: 'monospace',
-          color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFFE8EEF4)
-              : context.colors.body,
-        ),
-      ),
-    );
+    final colors = context.colors;
+    final beforeCount = fields.where((field) => field.before).length;
+    final afterCount = fields.where((field) => field.after).length;
+    final wide = MediaQuery.sizeOf(context).width >= 720;
 
     return GlowPanel(
-      accent: accent,
-      glow: true,
-      expand: fill,
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.1),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'What changed',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Same collector, before and after the fix.',
+                      style: TextStyle(color: colors.muted, height: 1.4),
+                    ),
+                  ],
+                ),
+              ),
+              Material(
+                color: colors.deep.withValues(alpha: 0.65),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  side: BorderSide(color: colors.line),
+                ),
+                child: InkWell(
+                  onTap: onToggleJson,
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                    child: Text(
+                      showJson ? 'Hide raw JSON' : 'View raw JSON',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.body,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _FieldColumn(
+                    title: 'Before — $beforeCount fields',
+                    accent: const Color(0xFFE08A8A),
+                    fields: fields,
+                    after: false,
+                  ),
+                ),
+                const SizedBox(width: 24),
+                Expanded(
+                  child: _FieldColumn(
+                    title: 'After — $afterCount fields',
+                    accent: colors.mint,
+                    fields: fields,
+                    after: true,
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            _FieldColumn(
+              title: 'Before — $beforeCount fields',
+              accent: const Color(0xFFE08A8A),
+              fields: fields,
+              after: false,
             ),
+            const SizedBox(height: 16),
+            _FieldColumn(
+              title: 'After — $afterCount fields',
+              accent: colors.mint,
+              fields: fields,
+              after: true,
+            ),
+          ],
+          if (showJson) ...[
+            const SizedBox(height: 18),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: colors.deep,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colors.line),
+              ),
+              child: SelectableText(
+                json.trim(),
+                style: TextStyle(
+                  fontSize: AppLayoutScope.of(context).isCompact ? 11 : 12,
+                  height: 1.5,
+                  fontFamily: 'monospace',
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFFE8EEF4)
+                      : colors.body,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldColumn extends StatelessWidget {
+  const _FieldColumn({
+    required this.title,
+    required this.accent,
+    required this.fields,
+    required this.after,
+  });
+
+  final String title;
+  final Color accent;
+  final List<_HealField> fields;
+  final bool after;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                title.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: accent,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        for (final field in fields)
+          _FieldRow(
+            label: field.label,
+            present: after ? field.after : field.before,
+            isNew: after && field.after && !field.before,
+          ),
+      ],
+    );
+  }
+}
+
+class _FieldRow extends StatelessWidget {
+  const _FieldRow({
+    required this.label,
+    required this.present,
+    required this.isNew,
+  });
+
+  final String label;
+  final bool present;
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Icon(
+            present ? Icons.check_rounded : Icons.remove_rounded,
+            size: 18,
+            color: present ? colors.mint : colors.muted,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              title,
+              label,
               style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.4,
-                fontFamily: 'monospace',
-                color: accent,
+                fontWeight: FontWeight.w600,
+                color: present ? colors.body : colors.muted,
               ),
             ),
           ),
-          if (fill)
-            Expanded(
-              child: SingleChildScrollView(child: body),
-            )
-          else
-            body,
+          if (isNew)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              decoration: BoxDecoration(
+                color: colors.mint.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                'NEW',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                  color: colors.mint,
+                ),
+              ),
+            ),
         ],
       ),
     );

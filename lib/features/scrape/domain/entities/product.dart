@@ -28,6 +28,14 @@ class Product extends Equatable {
     return '$mark${priceValue!.toStringAsFixed(2)} $code'.trim();
   }
 
+  String get displayPrice {
+    if (priceValue == null) return '—';
+    final amount = priceValue!.toStringAsFixed(2);
+    if (symbol != null && symbol!.isNotEmpty) return '$symbol$amount';
+    if (currency != null && currency!.isNotEmpty) return '$amount $currency';
+    return amount;
+  }
+
   bool get isHealed =>
       (description?.isNotEmpty ?? false) &&
       (imageUrl?.isNotEmpty ?? false) &&

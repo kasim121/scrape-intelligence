@@ -24,6 +24,30 @@ void main() {
     expect(desktop.imageWidth, 1100);
   });
 
+  test('full-page desktop puts the photo beside the details', () {
+    expect(
+      ProductSplit.useSideBySide(
+        true,
+        const BoxConstraints.tightFor(width: 1100, height: 800),
+      ),
+      isTrue,
+    );
+    expect(
+      ProductSplit.useSideBySide(
+        false,
+        const BoxConstraints.tightFor(width: 1100, height: 800),
+      ),
+      isFalse,
+    );
+    expect(
+      ProductSplit.useSideBySide(
+        true,
+        const BoxConstraints.tightFor(width: 390, height: 800),
+      ),
+      isFalse,
+    );
+  });
+
   test('phone photos are square; iPad Mini keeps a tall enough frame', () {
     expect(ProductSplit.stackImageHeight(390), 390);
     expect(ProductSplit.stackImageHeight(420), 420);

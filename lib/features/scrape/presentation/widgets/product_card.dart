@@ -5,6 +5,7 @@ import 'package:scrape_intelligence/core/theme/app_colors.dart';
 
 import '../../domain/entities/product.dart';
 import 'atmosphere.dart';
+import 'external_link_dialog.dart';
 import 'product_skeleton.dart';
 
 class ProductCard extends StatelessWidget {
@@ -13,75 +14,81 @@ class ProductCard extends StatelessWidget {
     required this.product,
     this.live = false,
     this.fill = false,
+    this.pageUrl,
   });
 
   final Product product;
   final bool live;
   final bool fill;
+  final String? pageUrl;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final card = Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: colors.gold.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.1
-                  : 0.2,
+    final card = Card(
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final canFill = ProductSplit.canFill(fill, constraints);
+          final sideBySide = ProductSplit.useSideBySide(fill, constraints);
+          final split = ProductSplit.from(constraints);
+          final details = Padding(
+            padding: canFill
+                ? const EdgeInsets.fromLTRB(28, 22, 28, 24)
+                : split.detailsPadding,
+            child: _ProductDetails(
+              product: product,
+              live: live,
+              compact: split.imageHeight < 300 && !canFill,
+              hero: canFill,
+              pageUrl: pageUrl ?? product.url,
             ),
-            blurRadius: 36,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final canFill = ProductSplit.canFill(fill, constraints);
-            final split = ProductSplit.from(constraints);
-            final details = Padding(
-              padding: canFill
-                  ? const EdgeInsets.fromLTRB(28, 24, 28, 24)
-                  : split.detailsPadding,
-              child: _ProductDetails(
-                product: product,
-                live: live,
-                compact: split.imageHeight < 300 && !canFill,
-                hero: canFill,
-              ),
+          );
+          if (sideBySide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: ProductPhoto(
+                    url: product.imageUrl,
+                    expand: true,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Expanded(
+                  flex: 6,
+                  child: SingleChildScrollView(child: details),
+                ),
+              ],
             );
-            if (canFill) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 6,
-                    child: ProductPhoto(url: product.imageUrl, expand: true),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: SingleChildScrollView(child: details),
-                  ),
-                ],
-              );
-            }
+          }
+          if (canFill) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProductPhoto(
-                  url: product.imageUrl,
-                  width: constraints.maxWidth,
-                  height: split.imageHeight,
+                Expanded(
+                  flex: 5,
+                  child: ProductPhoto(url: product.imageUrl, expand: true),
                 ),
-                details,
+                Expanded(
+                  flex: 6,
+                  child: SingleChildScrollView(child: details),
+                ),
               ],
             );
-          },
-        ),
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProductPhoto(
+                url: product.imageUrl,
+                width: constraints.maxWidth,
+                height: split.imageHeight,
+              ),
+              details,
+            ],
+          );
+        },
       ),
     );
     return fill ? SizedBox.expand(child: card) : card;
@@ -95,12 +102,14 @@ class ProductPhoto extends StatelessWidget {
     this.height,
     this.width,
     this.expand = false,
+    this.fit = BoxFit.contain,
   });
 
   final String? url;
   final double? height;
   final double? width;
   final bool expand;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +124,7 @@ class ProductPhoto extends StatelessWidget {
             color: context.colors.deep,
             child: Image.network(
               url!,
-              fit: BoxFit.contain,
+              fit: fit,
               alignment: Alignment.center,
               width: expand ? double.infinity : width,
               height: expand ? double.infinity : height,
@@ -143,11 +152,89 @@ class ProductPhoto extends StatelessWidget {
   }
 }
 
-class _ProductDetails extends StatelessWidget {
+class SourceLink extends StatelessWidget {
+  const SourceLink({
+    super.key,
+    required this.label,
+    required this.url,
+    required this.name,
+  });
+
+  final String label;
+  final String url;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return InkWell(
+      onTap: () => confirmOpenExternalLink(
+        context,
+        destination: name,
+        url: url,
+      ),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.open_in_new_rounded, size: 15, color: colors.mint),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: colors.mint,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StarRating extends StatelessWidget {
+  const StarRating({super.key, required this.rating});
+
+  final double rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 1; i <= 5; i++)
+          Icon(
+            rating >= i
+                ? Icons.star_rounded
+                : rating >= i - 0.5
+                    ? Icons.star_half_rounded
+                    : Icons.star_outline_rounded,
+            size: 18,
+            color: colors.gold,
+          ),
+        const SizedBox(width: 8),
+        Text(
+          '${rating.toStringAsFixed(1)} out of 5',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+              ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProductDetails extends StatefulWidget {
   const _ProductDetails({
     required this.product,
     required this.live,
     required this.compact,
+    required this.pageUrl,
     this.hero = false,
   });
 
@@ -155,10 +242,22 @@ class _ProductDetails extends StatelessWidget {
   final bool live;
   final bool compact;
   final bool hero;
+  final String pageUrl;
+
+  @override
+  State<_ProductDetails> createState() => _ProductDetailsState();
+}
+
+class _ProductDetailsState extends State<_ProductDetails> {
+  var _expanded = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final product = widget.product;
+    final description = product.description;
+    final longCopy = description != null && description.length > 140;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -167,63 +266,89 @@ class _ProductDetails extends StatelessWidget {
           runSpacing: 8,
           children: [
             StatusPill(
-              label: live ? 'LIVE COLLECTOR' : 'VERIFIED SNAPSHOT',
-              color: live ? colors.mint : colors.gold,
+              label: widget.live ? 'Live collector' : 'Verified snapshot',
+              color: widget.live ? colors.mint : colors.gold,
+              icon: Icons.check_rounded,
             ),
             if (product.isHealed)
-              StatusPill(label: '5 FIELDS', color: colors.mint),
-            if (product.rating != null)
               StatusPill(
-                label: '${product.rating} ★',
-                color: colors.gold,
+                label: '5 of 5 fields',
+                color: const Color(0xFF1F6B4F),
+                filled: true,
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        if (product.rating != null) ...[
+          const SizedBox(height: 16),
+          StarRating(rating: product.rating!),
+        ],
+        const SizedBox(height: 12),
         Text(
           product.name,
-          style: TextStyle(
-            fontSize: compact ? 22 : hero ? 30 : 26,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
-            height: 1.12,
-          ),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontSize: widget.compact
+                    ? 24
+                    : widget.hero
+                        ? 34
+                        : 28,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.5,
+                height: 1.12,
+              ),
         ),
         const SizedBox(height: 10),
         Text(
-          product.priceLabel,
-          style: TextStyle(
-            fontSize: compact ? 20 : hero ? 24 : 22,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'monospace',
-            color: colors.gold,
-          ),
+          product.displayPrice,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontSize: widget.compact ? 22 : 28,
+                fontWeight: FontWeight.w600,
+                color: colors.gold,
+                height: 1.1,
+              ),
         ),
-        if (product.description != null) ...[
+        if (description != null) ...[
           const SizedBox(height: 14),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: hero ? 720 : 560),
-            child: Text(
-              product.description!,
-              style: TextStyle(
-                height: 1.5,
-                fontSize: 15,
-                color: colors.body,
-              ),
+            constraints: BoxConstraints(maxWidth: widget.hero ? 720 : 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  description,
+                  maxLines: widget.hero || _expanded || !longCopy ? null : 3,
+                  overflow: widget.hero || _expanded || !longCopy
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
+                  style: TextStyle(
+                    height: 1.55,
+                    fontSize: 15,
+                    color: colors.body,
+                  ),
+                ),
+                if (longCopy && !widget.hero) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    child: Text(
+                      _expanded ? 'Show less' : 'Show more',
+                      style: TextStyle(
+                        color: colors.mint,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
-        if (product.url.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          SelectableText(
-            product.url,
-            style: TextStyle(
-              fontSize: 12,
-              fontFamily: 'monospace',
-              color: colors.muted,
-            ),
-          ),
-        ],
+        const SizedBox(height: 18),
+        SourceLink(
+          label: 'View source page',
+          url: widget.pageUrl.isNotEmpty ? widget.pageUrl : product.url,
+          name: product.name,
+        ),
       ],
     );
   }

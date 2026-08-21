@@ -31,26 +31,22 @@ class ScrapePage extends StatelessWidget {
               children: [
                 SizedBox(
                   width: layout.desktopRailWidth,
-                  child: ListView(
-                    cacheExtent: 2000,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const _CollectorBanner()
-                          .animate()
-                          .fadeIn(duration: 400.ms)
-                          .slideY(begin: 0.08, curve: Curves.easeOutCubic),
-                      const SizedBox(height: 22),
-                      Text(
-                        'Target page',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              letterSpacing: 1.4,
-                              fontWeight: FontWeight.w700,
-                              color: context.colors.gold,
-                            ),
-                      ),
+                      const _SectionLabel('Choose a page'),
                       const SizedBox(height: 10),
-                      _CatalogTargets(state: state),
-                      const SizedBox(height: 20),
+                      Expanded(
+                        child: ListView(
+                          children: [
+                            _CatalogTargets(state: state, stacked: true),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       _RunPanel(state: state),
+                      const SizedBox(height: 8),
+                      const _DeveloperDetails(),
                     ],
                   ),
                 ),
@@ -82,50 +78,44 @@ class ScrapePage extends StatelessWidget {
 
         return ListView(
           padding: layout.pagePadding,
-          cacheExtent: 2000,
           children: [
-            const _CollectorBanner()
-                .animate()
-                .fadeIn(duration: 400.ms)
-                .slideY(begin: 0.08, curve: Curves.easeOutCubic),
-            SizedBox(height: layout.isCompact ? 16 : 22),
-            Text(
-              'Target page',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w700,
-                    color: context.colors.gold,
-                  ),
-            ),
+            const _SectionLabel('Choose a page'),
             const SizedBox(height: 10),
-            _CatalogTargets(state: state),
+            _CatalogTargets(state: state, stacked: !layout.isCompact),
             const SizedBox(height: 16),
-            if (layout.isCompact) ...[
-              _RunPanel(state: state),
-              const SizedBox(height: 16),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 380),
-                switchInCurve: Curves.easeOutCubic,
-                child: _ResultView(
-                  key: ValueKey(state.selected.url),
-                  state: state,
-                ),
+            _RunPanel(state: state),
+            const SizedBox(height: 16),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 380),
+              switchInCurve: Curves.easeOutCubic,
+              child: _ResultView(
+                key: ValueKey(state.selected.url),
+                state: state,
               ),
-            ] else ...[
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 380),
-                switchInCurve: Curves.easeOutCubic,
-                child: _ResultView(
-                  key: ValueKey(state.selected.url),
-                  state: state,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _RunPanel(state: state),
-            ],
+            ),
+            const SizedBox(height: 8),
+            const _DeveloperDetails(),
           ],
         );
       },
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text.toUpperCase(),
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            letterSpacing: 1.6,
+            fontWeight: FontWeight.w700,
+            color: context.colors.muted,
+          ),
     );
   }
 }
@@ -137,40 +127,60 @@ class _RunPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final collected = state.showsSnapshot && !state.isRunning && state.product!.isHealed;
+    final canRun = AppConfig.hasToken && !state.isRunning;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton.icon(
-          onPressed: (state.isRunning || !AppConfig.hasToken)
-              ? null
-              : () => context
-                  .read<ScrapeBloc>()
-                  .add(const CollectorRunRequested()),
-          icon: state.isRunning
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.play_arrow_rounded),
-          label: Text(
-            state.isRunning ? 'Talking to Bright Data…' : 'Run collector',
-          ),
-        )
-            .animate()
-            .fadeIn(delay: 200.ms, duration: 400.ms)
-            .slideY(begin: 0.08, delay: 200.ms),
+        if (collected && !AppConfig.hasToken)
+          Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.mint,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              'Collected 5 fields  ✓',
+              style: TextStyle(
+                color: colors.ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
+            ),
+          )
+        else
+          FilledButton.icon(
+            onPressed: canRun
+                ? () => context
+                    .read<ScrapeBloc>()
+                    .add(const CollectorRunRequested())
+                : null,
+            icon: state.isRunning
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.play_arrow_rounded),
+            label: Text(
+              state.isRunning ? 'Talking to Bright Data…' : 'Run collector',
+            ),
+          )
+              .animate()
+              .fadeIn(delay: 200.ms, duration: 400.ms)
+              .slideY(begin: 0.08, delay: 200.ms),
         if (state.isRunning) ...[
           const SizedBox(height: 8),
           Text(
             'A live run usually takes 30–90 seconds. Keep this tab open.',
-            style: TextStyle(color: context.colors.muted, fontSize: 13),
+            style: TextStyle(color: colors.muted, fontSize: 13),
           ),
         ],
-        if (!AppConfig.hasToken) ...[
-          const SizedBox(height: 12),
-          const _TokenHint(),
-        ],
+        const SizedBox(height: 12),
+        const _TokenHint(),
         if (state.error != null) ...[
           const SizedBox(height: 12),
           _ErrorCard(message: state.error!),
@@ -197,6 +207,7 @@ class _ResultView extends StatelessWidget {
         product: state.product!,
         live: state.live,
         fill: fill,
+        pageUrl: state.selected.url,
       )
           .animate()
           .fadeIn(duration: 420.ms)
@@ -215,93 +226,127 @@ class _ResultView extends StatelessWidget {
 }
 
 class _CatalogTargets extends StatelessWidget {
-  const _CatalogTargets({required this.state});
+  const _CatalogTargets({
+    required this.state,
+    required this.stacked,
+  });
 
   final ScrapeState state;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
-    final compact = AppLayoutScope.of(context).isCompact;
     final chips = [
       for (var i = 0; i < catalog.length; i++)
         _TargetChip(
           key: ValueKey(catalog[i].url),
-          label: catalog[i].name,
+          item: catalog[i],
           selected: catalog[i].url == state.selected.url,
+          stacked: stacked,
           onTap: state.isRunning
               ? null
               : () => context.read<ScrapeBloc>().add(TargetSelected(catalog[i])),
         )
             .animate()
             .fadeIn(delay: (40 * i).ms, duration: 280.ms)
-            .scaleXY(begin: 0.96, delay: (40 * i).ms),
+            .scaleXY(begin: 0.98, delay: (40 * i).ms),
     ];
 
-    if (compact) {
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var i = 0; i < chips.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
-              chips[i],
-            ],
+    if (stacked) {
+      return Column(
+        children: [
+          for (var i = 0; i < chips.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            chips[i],
           ],
-        ),
+        ],
       );
     }
 
-    return Wrap(spacing: 8, runSpacing: 8, children: chips);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (var i = 0; i < chips.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            chips[i],
+          ],
+        ],
+      ),
+    );
   }
 }
 
 class _TargetChip extends StatelessWidget {
   const _TargetChip({
     super.key,
-    required this.label,
+    required this.item,
     required this.selected,
+    required this.stacked,
     required this.onTap,
   });
 
-  final String label;
+  final CatalogItem item;
   final bool selected;
+  final bool stacked;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedFg = isDark ? colors.gold : colors.onGold;
+    final selectedFg = colors.gold;
+    final radius = stacked ? 12.0 : 999.0;
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+          color: selected ? selectedFg : colors.body,
+        );
+
     return Material(
       color: selected
-          ? (isDark ? colors.gold.withValues(alpha: 0.14) : colors.gold)
+          ? colors.gold.withValues(alpha: isDark ? 0.1 : 0.14)
           : (isDark ? colors.deep : colors.panel),
-      elevation: selected || isDark ? 0 : 1,
-      shadowColor: colors.gold.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(radius),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
+          width: stacked ? double.infinity : null,
           padding: EdgeInsets.symmetric(
-            horizontal: AppLayoutScope.of(context).isCompact ? 12 : 14,
-            vertical: 9,
+            horizontal: stacked ? 14 : 14,
+            vertical: stacked ? 14 : 9,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(radius),
             border: Border.all(
-              color: selected
-                  ? colors.gold
-                  : colors.line.withValues(alpha: isDark ? 1 : 0.95),
+              color: selected ? colors.gold : colors.line,
             ),
           ),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? selectedFg : colors.body,
+          child: Row(
+            mainAxisSize: stacked ? MainAxisSize.max : MainAxisSize.min,
+            children: [
+              stacked
+                  ? Expanded(
+                      child: Text(
+                        item.name,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
+                      ),
+                    )
+                  : Text(item.name, style: labelStyle),
+              if (item.alert) ...[
+                const SizedBox(width: 8),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFE25555),
+                    shape: BoxShape.circle,
+                  ),
                 ),
+              ],
+            ],
           ),
         ),
       ),
@@ -309,74 +354,103 @@ class _TargetChip extends StatelessWidget {
   }
 }
 
-class _CollectorBanner extends StatelessWidget {
-  const _CollectorBanner();
+class _DeveloperDetails extends StatefulWidget {
+  const _DeveloperDetails();
+
+  @override
+  State<_DeveloperDetails> createState() => _DeveloperDetailsState();
+}
+
+class _DeveloperDetailsState extends State<_DeveloperDetails> {
+  var _open = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = AppLayoutScope.of(context);
-    final mono = Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontSize: layout.collectorIdSize,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.4,
-          fontFamily: 'monospace',
-        );
-
-    return GlowPanel(
-      accent: colors.mint,
-      glow: true,
-      padding: EdgeInsets.fromLTRB(layout.isCompact ? 14 : 18, 14, 10, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                'COLLECTOR ID',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      letterSpacing: 1.6,
-                      fontWeight: FontWeight.w700,
-                      fontFamily: 'monospace',
-                      color: colors.mint,
-                    ),
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: 'Copy Collector ID',
-                visualDensity: VisualDensity.compact,
-                onPressed: () async {
-                  await Clipboard.setData(
-                    const ClipboardData(text: AppConfig.collectorId),
-                  );
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Collector ID copied')),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.copy_rounded, size: 18),
-              ),
-            ],
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: SelectableText(AppConfig.collectorId, style: mono),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'POST /dca/trigger_immediate  →  GET /dca/get_result',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontFamily: 'monospace',
-                  fontWeight: FontWeight.w600,
-                  color: colors.body,
+    return Column(
+      children: [
+        InkWell(
+          onTap: () => setState(() => _open = !_open),
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                Text(
+                  'Developer details',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: colors.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
+                const Spacer(),
+                Icon(
+                  _open ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
+                  size: 18,
+                  color: colors.muted,
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+        if (_open)
+          GlowPanel(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'COLLECTOR ID',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            letterSpacing: 1.4,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'monospace',
+                            color: colors.mint,
+                          ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'Copy Collector ID',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () async {
+                        await Clipboard.setData(
+                          const ClipboardData(text: AppConfig.collectorId),
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Collector ID copied')),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.copy_rounded, size: 18),
+                    ),
+                  ],
+                ),
+                SelectableText(
+                  AppConfig.collectorId,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontSize: layout.collectorIdSize,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        fontFamily: 'monospace',
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'POST /dca/trigger_immediate  →  GET /dca/get_result',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w600,
+                        color: colors.body,
+                      ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }
@@ -387,26 +461,28 @@ class _TokenHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colors.gold.withValues(alpha: isDark ? 0.12 : 0.1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.gold.withValues(alpha: isDark ? 0.4 : 0.7)),
+        color: colors.deep.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.line),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.lock_outline_rounded, size: 18, color: colors.gold),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Saved result from a real Bright Data run. Live scrape needs a token at launch — it is never stored in the app.',
+              'This is a saved example, so running it is free and instant. To pull data from a live page, add your Bright Data token first — it’s used for that request only and never stored in this app.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     height: 1.45,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? colors.gold : colors.body,
+                    color: colors.muted,
                   ),
             ),
           ),
@@ -425,99 +501,96 @@ class _PendingTargetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final card = Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: colors.gold.withValues(
-              alpha: Theme.of(context).brightness == Brightness.dark
-                  ? 0.1
-                  : 0.2,
+    final card = Card(
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final canFill = ProductSplit.canFill(fill, constraints);
+          final sideBySide = ProductSplit.useSideBySide(fill, constraints);
+          final split = ProductSplit.from(constraints);
+          final details = Padding(
+            padding: canFill
+                ? const EdgeInsets.fromLTRB(28, 22, 28, 24)
+                : split.detailsPadding,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                StatusPill(
+                  label: 'Awaiting live run',
+                  color: colors.gold,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  item.name,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.4,
+                        height: 1.15,
+                        fontSize: canFill ? 30 : 24,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: canFill ? 720 : 560),
+                  child: Text(
+                    'Same collector. This Shopalto page is ready to scrape. The verified snapshot with 5 fields is Aurora Wireless Headphones.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          height: 1.5,
+                          color: colors.body,
+                        ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                SourceLink(label: 'View source page', url: item.url, name: item.name),
+              ],
             ),
-            blurRadius: 36,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final canFill = ProductSplit.canFill(fill, constraints);
-            final split = ProductSplit.from(constraints);
-            final details = Padding(
-              padding: canFill
-                  ? const EdgeInsets.fromLTRB(32, 22, 32, 24)
-                  : split.detailsPadding,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  StatusPill(
-                    label: 'AWAITING LIVE RUN',
-                    color: colors.gold,
+          );
+          if (sideBySide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: ProductPhoto(
+                    url: item.imageUrl,
+                    expand: true,
+                    fit: BoxFit.cover,
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    item.name,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          height: 1.15,
-                          fontSize: canFill ? 28 : 22,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    item.url,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontFamily: 'monospace',
-                          color: colors.muted,
-                        ),
-                  ),
-                  const SizedBox(height: 14),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: canFill ? 720 : 560),
-                    child: Text(
-                      'Same Collector ID. This shopalto page is ready to scrape. '
-                      'The verified snapshot with 5 fields is Aurora Wireless Headphones.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            height: 1.5,
-                            color: colors.body,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                Expanded(
+                  flex: 6,
+                  child: SingleChildScrollView(child: details),
+                ),
+              ],
             );
-            if (canFill) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 6,
-                    child: ProductPhoto(url: item.imageUrl, expand: true),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: SingleChildScrollView(child: details),
-                  ),
-                ],
-              );
-            }
+          }
+          if (canFill) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ProductPhoto(
-                  url: item.imageUrl,
-                  width: constraints.maxWidth,
-                  height: split.imageHeight,
+                Expanded(
+                  flex: 5,
+                  child: ProductPhoto(url: item.imageUrl, expand: true),
                 ),
-                details,
+                Expanded(
+                  flex: 5,
+                  child: SingleChildScrollView(child: details),
+                ),
               ],
             );
-          },
-        ),
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProductPhoto(
+                url: item.imageUrl,
+                width: constraints.maxWidth,
+                height: split.imageHeight,
+              ),
+              details,
+            ],
+          );
+        },
       ),
     );
     return fill ? SizedBox.expand(child: card) : card;

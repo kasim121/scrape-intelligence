@@ -18,13 +18,13 @@ class Atmosphere extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(-0.85, -1.05),
-                radius: 1.15,
+                center: const Alignment(-0.82, -1.08),
+                radius: 1.2,
                 colors: [
-                  colors.gold.withValues(
+                  colors.mint.withValues(
                     alpha: Theme.of(context).brightness == Brightness.dark
-                        ? 0.16
-                        : 0.22,
+                        ? 0.18
+                        : 0.16,
                   ),
                   Colors.transparent,
                 ],
@@ -36,13 +36,13 @@ class Atmosphere extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: const Alignment(1.1, 1.15),
+                center: const Alignment(1.05, 1.2),
                 radius: 1.05,
                 colors: [
-                  colors.mint.withValues(
+                  colors.gold.withValues(
                     alpha: Theme.of(context).brightness == Brightness.dark
-                        ? 0.08
-                        : 0.14,
+                        ? 0.07
+                        : 0.12,
                   ),
                   Colors.transparent,
                 ],
@@ -111,30 +111,51 @@ class GlowPanel extends StatelessWidget {
 }
 
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, required this.color});
+  const StatusPill({
+    super.key,
+    required this.label,
+    required this.color,
+    this.filled = false,
+    this.icon,
+  });
 
   final String label;
   final Color color;
+  final bool filled;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final foreground = filled ? Colors.white : color;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.12 : 0.18),
+        color: filled
+            ? color.withValues(alpha: isDark ? 0.28 : 0.85)
+            : color.withValues(alpha: isDark ? 0.1 : 0.16),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: isDark ? 0.45 : 0.9)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 10,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w800,
-          fontFamily: 'monospace',
-          color: color,
+        border: Border.all(
+          color: color.withValues(alpha: filled ? 0.35 : (isDark ? 0.55 : 0.9)),
         ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: foreground),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              letterSpacing: 0.1,
+              fontWeight: FontWeight.w600,
+              color: foreground,
+            ),
+          ),
+        ],
       ),
     );
   }

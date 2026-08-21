@@ -64,6 +64,7 @@ class ProductCardSkeleton extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final canFill = ProductSplit.canFill(fill, constraints);
+          final sideBySide = ProductSplit.useSideBySide(fill, constraints);
           final split = ProductSplit.from(constraints);
           final details = Padding(
             padding: canFill
@@ -86,12 +87,21 @@ class ProductCardSkeleton extends StatelessWidget {
               ],
             ),
           );
-          if (canFill) {
+          if (sideBySide) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Expanded(flex: 6, child: FillShimmer()),
-                Expanded(flex: 5, child: details),
+                const Expanded(flex: 5, child: FillShimmer()),
+                Expanded(flex: 6, child: details),
+              ],
+            );
+          }
+          if (canFill) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Expanded(flex: 5, child: FillShimmer()),
+                Expanded(flex: 6, child: details),
               ],
             );
           }

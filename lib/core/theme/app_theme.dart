@@ -37,8 +37,23 @@ ThemeData _buildTheme(AppPalette palette, Brightness brightness) {
     displayColor: onSurface,
   );
 
+  TextStyle serif(TextStyle? style, {FontWeight? weight}) {
+    return GoogleFonts.fraunces(
+      textStyle: style,
+      fontWeight: weight ?? FontWeight.w600,
+    );
+  }
+
+  final displayTheme = textTheme.copyWith(
+    displaySmall: serif(textTheme.displaySmall, weight: FontWeight.w600),
+    headlineLarge: serif(textTheme.headlineLarge, weight: FontWeight.w600),
+    headlineMedium: serif(textTheme.headlineMedium, weight: FontWeight.w600),
+    headlineSmall: serif(textTheme.headlineSmall, weight: FontWeight.w600),
+    titleLarge: serif(textTheme.titleLarge, weight: FontWeight.w600),
+  );
+
   return base.copyWith(
-    textTheme: textTheme,
+    textTheme: displayTheme,
     extensions: [palette, AppMotion.standard],
     dividerColor: palette.line,
     iconTheme: IconThemeData(color: onSurface),
@@ -73,8 +88,8 @@ ThemeData _buildTheme(AppPalette palette, Brightness brightness) {
             isDark ? palette.gold.withValues(alpha: 0.22) : palette.gold,
         disabledForegroundColor:
             isDark ? palette.gold : palette.onGold,
-        minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        minimumSize: const Size.fromHeight(50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
         side: isDark
             ? BorderSide.none

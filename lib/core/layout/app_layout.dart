@@ -36,13 +36,13 @@ class AppLayout {
     return const EdgeInsets.fromLTRB(20, 8, 20, 16);
   }
 
-  double get brandMarkSize => isCompact ? 36 : 40;
-  double get titleSize => isCompact ? 20 : 24;
-  double get collectorIdSize => isCompact ? 15 : 22;
-  double get healTitleSize => isCompact ? 24 : 28;
+  double get brandMarkSize => isCompact ? 36 : 42;
+  double get titleSize => isCompact ? 22 : 28;
+  double get collectorIdSize => isCompact ? 13 : 14;
+  double get healTitleSize => isCompact ? 24 : 30;
   bool get healSideBySide => width >= 720;
   bool get useDesktopDash => width >= 1100;
-  double get desktopRailWidth => width >= 1400 ? 440 : 380;
+  double get desktopRailWidth => width >= 1400 ? 340 : 300;
 
   factory AppLayout.fromWidth(double width) {
     final breakpoint = width < 600
@@ -115,7 +115,6 @@ class ProductSplit {
     );
   }
 
-
   static double stackImageHeight(double width) {
     if (width <= 420) return width;
     return math.min(520, width * 0.7);
@@ -125,5 +124,10 @@ class ProductSplit {
     return fill &&
         constraints.maxHeight.isFinite &&
         constraints.maxHeight < 10000;
+  }
+
+  /// Full-page desktop: photo in a tall left well instead of a wide strip.
+  static bool useSideBySide(bool fill, BoxConstraints constraints) {
+    return canFill(fill, constraints) && constraints.maxWidth >= 720;
   }
 }

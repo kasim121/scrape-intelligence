@@ -29,17 +29,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color shimmerHighlight;
 
   static const dark = AppPalette(
-    ink: Color(0xFF070B10),
-    deep: Color(0xFF0C1218),
-    panel: Color(0xFF141C24),
-    line: Color(0xFF2A3846),
-    gold: Color(0xFFF0C35A),
-    mint: Color(0xFF70F0C8),
-    muted: Color(0xFF8A97A3),
-    body: Color(0xFFC5D0DA),
-    onGold: Color(0xFF070B10),
-    shimmerBase: Color(0xFF1A242E),
-    shimmerHighlight: Color(0xFF2E3C4A),
+    ink: Color(0xFF080B0A),
+    deep: Color(0xFF0E1312),
+    panel: Color(0xFF151A18),
+    line: Color(0xFF2C3532),
+    gold: Color(0xFFD4A574),
+    mint: Color(0xFF7DDBB8),
+    muted: Color(0xFF8B9691),
+    body: Color(0xFFD5DDD8),
+    onGold: Color(0xFF14110C),
+    shimmerBase: Color(0xFF1A221F),
+    shimmerHighlight: Color(0xFF2C3833),
   );
 
   static const light = AppPalette(

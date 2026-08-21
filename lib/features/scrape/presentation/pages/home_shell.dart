@@ -19,7 +19,7 @@ class HomeShell extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
-          minimum: const EdgeInsets.only(top: 20),
+          minimum: const EdgeInsets.only(top: 12),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final layout = AppLayout.fromWidth(constraints.maxWidth);
@@ -28,8 +28,13 @@ class HomeShell extends StatelessWidget {
                 child: BlocBuilder<HomeCubit, int>(
                   builder: (context, index) {
                     return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const _BrandHeader(),
+                        _StudioTabs(
+                          index: index,
+                          onChanged: context.read<HomeCubit>().selectTab,
+                        ),
                         Expanded(
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 380),
@@ -39,10 +44,6 @@ class HomeShell extends StatelessWidget {
                                 ? const ScrapePage(key: ValueKey('scrape'))
                                 : const HealPage(key: ValueKey('heal')),
                           ),
-                        ),
-                        _StudioTabs(
-                          index: index,
-                          onChanged: context.read<HomeCubit>().selectTab,
                         ),
                       ],
                     );
@@ -58,26 +59,25 @@ class HomeShell extends StatelessWidget {
 }
 
 class _BrandHeader extends StatelessWidget {
-  const _BrandHeader({super.key});
+  const _BrandHeader();
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = AppLayoutScope.of(context);
     final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.2,
-          height: 1.35,
-          leadingDistribution: TextLeadingDistribution.even,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.4,
+          height: 1.15,
           fontSize: layout.titleSize,
         );
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
         layout.headerPadding.left,
-        24,
+        layout.isCompact ? 8 : 16,
         layout.headerPadding.right,
-        12,
+        4,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -87,16 +87,12 @@ class _BrandHeader extends StatelessWidget {
             height: layout.brandMarkSize,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.gold, colors.mint],
-              ),
+              borderRadius: BorderRadius.circular(12),
+              color: colors.mint,
             ),
             child: Icon(
               Icons.hub_outlined,
-              color: colors.onGold,
+              color: colors.ink,
               size: layout.isCompact ? 20 : 22,
             ),
           ),
@@ -106,26 +102,20 @@ class _BrandHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 2),
-                  child: Text(
-                    'Scrape Intelligence',
-                    overflow: TextOverflow.visible,
-                    style: titleStyle,
-                  ),
-                ),
                 Text(
-                  layout.isCompact
-                      ? 'Bright Data Scraper Studio'
-                      : 'Into the Scrape-Verse  ·  Bright Data Scraper Studio',
+                  'Scrape Intelligence',
+                  overflow: TextOverflow.visible,
+                  style: titleStyle,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Turn any web page into structured data',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontFamily: 'monospace',
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.2,
-                        height: 1.35,
-                        color: colors.muted,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        height: 1.3,
+                        color: colors.body,
                       ),
                 ),
               ],
@@ -169,57 +159,54 @@ class _StudioTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = AppLayoutScope.of(context);
+    final helper = index == 0
+        ? 'Pull fresh data from a page right now.'
+        : 'Fix a collector that’s missing fields — automatically.';
+
     return Padding(
-      padding: layout.tabPadding,
-      child: Align(
-        alignment: Alignment.center,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: layout.useDesktopDash ? 560 : double.infinity,
+      padding: EdgeInsets.fromLTRB(
+        layout.tabPadding.left,
+        10,
+        layout.tabPadding.right,
+        4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            children: [
+              _ModeChip(
+                label: 'Live scrape',
+                icon: Icons.search_rounded,
+                selected: index == 0,
+                onTap: () => onChanged(0),
+              ),
+              _ModeChip(
+                label: 'Self-heal',
+                icon: Icons.auto_fix_high_rounded,
+                selected: index == 1,
+                onTap: () => onChanged(1),
+              ),
+            ],
           ),
-          child: Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? colors.deep.withValues(alpha: 0.9)
-                  : colors.panel,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: colors.line),
-              boxShadow: Theme.of(context).brightness == Brightness.dark
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: colors.gold.withValues(alpha: 0.12),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-            ),
-            child: Row(
-              children: [
-                _Tab(
-                  label: 'Live scrape',
-                  icon: Icons.travel_explore_rounded,
-                  selected: index == 0,
-                  onTap: () => onChanged(0),
+          const SizedBox(height: 10),
+          Text(
+            helper,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.muted,
+                  height: 1.35,
                 ),
-                _Tab(
-                  label: 'Self-heal',
-                  icon: Icons.auto_fix_high_rounded,
-                  selected: index == 1,
-                  onTap: () => onChanged(1),
-                ),
-              ],
-            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Tab extends StatelessWidget {
-  const _Tab({
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({
     required this.label,
     required this.icon,
     required this.selected,
@@ -235,49 +222,41 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedFg = isDark ? colors.gold : colors.onGold;
-    return Expanded(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: selected
-              ? (isDark ? colors.gold.withValues(alpha: 0.16) : colors.gold)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: AppLayoutScope.of(context).isCompact ? 10 : 12,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 18,
-                    color: selected ? selectedFg : colors.muted,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight:
-                                selected ? FontWeight.w800 : FontWeight.w600,
-                            color: selected ? selectedFg : colors.body,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
+    final selectedFg = colors.gold;
+    return Material(
+      color: selected
+          ? colors.gold.withValues(alpha: isDark ? 0.12 : 0.16)
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? colors.gold : colors.line,
             ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 16,
+                color: selected ? selectedFg : colors.muted,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: selected ? selectedFg : colors.body,
+                    ),
+              ),
+            ],
           ),
         ),
       ),

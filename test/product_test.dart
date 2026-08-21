@@ -27,6 +27,7 @@ void main() {
 
     expect(product.isHealed, isTrue);
     expect(product.priceLabel, r'$172.40 USD');
+    expect(product.displayPrice, r'$172.40');
     expect(product.rating, 4.1);
     expect(
       product.url,
