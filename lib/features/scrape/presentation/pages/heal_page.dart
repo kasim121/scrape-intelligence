@@ -71,6 +71,7 @@ class _HealPageState extends State<HealPage> {
       fields: _fields,
       showJson: _showJson,
       json: _after,
+      fill: layout.useDesktopDash,
       onToggleJson: () => setState(() => _showJson = !_showJson),
     );
 
@@ -78,7 +79,7 @@ class _HealPageState extends State<HealPage> {
       return Padding(
         padding: layout.pagePadding,
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
               width: layout.desktopRailWidth + 24,
@@ -270,12 +271,14 @@ class _WhatChangedCard extends StatelessWidget {
     required this.showJson,
     required this.json,
     required this.onToggleJson,
+    this.fill = false,
   });
 
   final List<_HealField> fields;
   final bool showJson;
   final String json;
   final VoidCallback onToggleJson;
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -284,122 +287,144 @@ class _WhatChangedCard extends StatelessWidget {
     final afterCount = fields.where((field) => field.after).length;
     final wide = MediaQuery.sizeOf(context).width >= 720;
 
-    return GlowPanel(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      child: Column(
+    final jsonBlock = Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.deep,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.line),
+      ),
+      child: SelectableText(
+        json.trim(),
+        style: TextStyle(
+          fontSize: AppLayoutScope.of(context).isCompact ? 11 : 12,
+          height: 1.5,
+          fontFamily: 'monospace',
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFFE8EEF4)
+              : colors.body,
+        ),
+      ),
+    );
+
+    final headerAndFields = <Widget>[
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'What changed',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Same collector, before and after the fix.',
-                      style: TextStyle(color: colors.muted, height: 1.4),
-                    ),
-                  ],
-                ),
-              ),
-              Material(
-                color: colors.deep.withValues(alpha: 0.65),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(color: colors.line),
-                ),
-                child: InkWell(
-                  onTap: onToggleJson,
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                    child: Text(
-                      showJson ? 'Hide raw JSON' : 'View raw JSON',
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: colors.body,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          if (wide)
-            Row(
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _FieldColumn(
-                    title: 'Before — $beforeCount fields',
-                    accent: const Color(0xFFE08A8A),
-                    fields: fields,
-                    after: false,
-                  ),
+                Text(
+                  'What changed',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
-                const SizedBox(width: 24),
-                Expanded(
-                  child: _FieldColumn(
-                    title: 'After — $afterCount fields',
-                    accent: colors.mint,
-                    fields: fields,
-                    after: true,
-                  ),
+                const SizedBox(height: 4),
+                Text(
+                  'Same collector, before and after the fix.',
+                  style: TextStyle(color: colors.muted, height: 1.4),
                 ),
               ],
-            )
-          else ...[
-            _FieldColumn(
-              title: 'Before — $beforeCount fields',
-              accent: const Color(0xFFE08A8A),
-              fields: fields,
-              after: false,
             ),
-            const SizedBox(height: 16),
-            _FieldColumn(
-              title: 'After — $afterCount fields',
-              accent: colors.mint,
-              fields: fields,
-              after: true,
+          ),
+          Material(
+            color: colors.deep.withValues(alpha: 0.65),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: colors.line),
             ),
-          ],
-          if (showJson) ...[
-            const SizedBox(height: 18),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: colors.deep,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors.line),
-              ),
-              child: SelectableText(
-                json.trim(),
-                style: TextStyle(
-                  fontSize: AppLayoutScope.of(context).isCompact ? 11 : 12,
-                  height: 1.5,
-                  fontFamily: 'monospace',
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFFE8EEF4)
-                      : colors.body,
+            child: InkWell(
+              onTap: onToggleJson,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: Text(
+                  showJson ? 'Hide raw JSON' : 'View raw JSON',
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colors.body,
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         ],
       ),
+      const SizedBox(height: 18),
+      if (wide)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _FieldColumn(
+                title: 'Before — $beforeCount fields',
+                accent: const Color(0xFFE08A8A),
+                fields: fields,
+                after: false,
+              ),
+            ),
+            const SizedBox(width: 24),
+            Expanded(
+              child: _FieldColumn(
+                title: 'After — $afterCount fields',
+                accent: colors.mint,
+                fields: fields,
+                after: true,
+              ),
+            ),
+          ],
+        )
+      else ...[
+        _FieldColumn(
+          title: 'Before — $beforeCount fields',
+          accent: const Color(0xFFE08A8A),
+          fields: fields,
+          after: false,
+        ),
+        const SizedBox(height: 16),
+        _FieldColumn(
+          title: 'After — $afterCount fields',
+          accent: colors.mint,
+          fields: fields,
+          after: true,
+        ),
+      ],
+    ];
+
+    return GlowPanel(
+      expand: fill,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: fill
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...headerAndFields,
+                if (showJson) ...[
+                  const SizedBox(height: 18),
+                  Expanded(
+                    child: Scrollbar(
+                      child: SingleChildScrollView(child: jsonBlock),
+                    ),
+                  ),
+                ],
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...headerAndFields,
+                if (showJson) ...[
+                  const SizedBox(height: 18),
+                  jsonBlock,
+                ],
+              ],
+            ),
     );
   }
 }

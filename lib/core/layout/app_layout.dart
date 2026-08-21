@@ -102,6 +102,15 @@ class ProductSplit {
 
   factory ProductSplit.from(BoxConstraints constraints) {
     final width = constraints.maxWidth;
+    if (width >= sideBySideMinWidth) {
+      final imageWidth = math.min(width * 0.46, 440.0);
+      return ProductSplit(
+        sideBySide: true,
+        imageWidth: imageWidth,
+        imageHeight: imageWidth,
+        detailsPadding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
+      );
+    }
     return ProductSplit(
       sideBySide: false,
       imageWidth: width,
@@ -114,6 +123,8 @@ class ProductSplit {
       ),
     );
   }
+
+  static const sideBySideMinWidth = 720.0;
 
   static double stackImageHeight(double width) {
     if (width <= 420) return width;
@@ -128,6 +139,7 @@ class ProductSplit {
 
   /// Full-page desktop: photo in a tall left well instead of a wide strip.
   static bool useSideBySide(bool fill, BoxConstraints constraints) {
-    return canFill(fill, constraints) && constraints.maxWidth >= 720;
+    return canFill(fill, constraints) &&
+        constraints.maxWidth >= sideBySideMinWidth;
   }
 }

@@ -96,6 +96,19 @@ class ProductCardSkeleton extends StatelessWidget {
               ],
             );
           }
+          if (split.sideBySide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ShimmerBlock(
+                  width: split.imageWidth,
+                  height: split.imageHeight,
+                  radius: 0,
+                ),
+                Expanded(child: details),
+              ],
+            );
+          }
           if (canFill) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

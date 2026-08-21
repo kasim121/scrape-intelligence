@@ -62,6 +62,24 @@ class ProductCard extends StatelessWidget {
               ],
             );
           }
+          if (split.sideBySide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: split.imageWidth,
+                  height: split.imageHeight,
+                  child: ProductPhoto(
+                    url: product.imageUrl,
+                    width: split.imageWidth,
+                    height: split.imageHeight,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Expanded(child: details),
+              ],
+            );
+          }
           if (canFill) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

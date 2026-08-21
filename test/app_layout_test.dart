@@ -11,17 +11,17 @@ void main() {
     expect(AppLayout.fromWidth(1100).useDesktopDash, isTrue);
   });
 
-  test('stacks product media full-width on every stacked layout', () {
+  test('phone stacks the photo; tablet and desktop put it beside details', () {
     final phone = ProductSplit.from(const BoxConstraints.tightFor(width: 390));
     final tablet = ProductSplit.from(const BoxConstraints.tightFor(width: 800));
     final desktop = ProductSplit.from(const BoxConstraints.tightFor(width: 1100));
 
     expect(phone.sideBySide, isFalse);
-    expect(tablet.sideBySide, isFalse);
-    expect(desktop.sideBySide, isFalse);
+    expect(tablet.sideBySide, isTrue);
+    expect(desktop.sideBySide, isTrue);
     expect(phone.imageWidth, 390);
-    expect(tablet.imageWidth, 800);
-    expect(desktop.imageWidth, 1100);
+    expect(tablet.imageWidth, 368);
+    expect(desktop.imageWidth, 440);
   });
 
   test('full-page desktop puts the photo beside the details', () {
