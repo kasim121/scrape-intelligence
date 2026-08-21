@@ -13,6 +13,20 @@ Bright Data Scraper Studio reads public product pages. Flutter shows the structu
 3. **Downstream** — this Flutter app triggers `POST /dca/trigger_immediate` and reads `GET /dca/get_result`.
 4. Open the **Self-heal** tab for the before/after JSON.
 
+## Screenshots
+
+**Live scrape** — verified 5-field snapshot from `assets/sample_run.json`. Collector ID is on the dashboard and copyable.
+
+![Live scrape, dark theme](docs/live-scrape-dark.png)
+
+![Live scrape, light theme](docs/live-scrape-light.png)
+
+**Self-heal** — same collector, 2 fields before and 5 fields after. The Collector ID never changed.
+
+![Self-heal, dark theme](docs/self-heal-dark.png)
+
+![Self-heal, light theme](docs/self-heal-light.png)
+
 ## Tracks this is built for
 
 - **Web-Slinger** — custom Scraper Studio collector, not a library scraper. Collector ID is on the dashboard and copyable.
