@@ -408,8 +408,9 @@ class _WhatChangedCard extends StatelessWidget {
                 if (showJson) ...[
                   const SizedBox(height: 18),
                   Expanded(
-                    child: Scrollbar(
-                      child: SingleChildScrollView(child: jsonBlock),
+                    child: SingleChildScrollView(
+                      primary: false,
+                      child: jsonBlock,
                     ),
                   ),
                 ],
