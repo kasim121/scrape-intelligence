@@ -229,7 +229,7 @@ class StarRating extends StatelessWidget {
   }
 }
 
-class _ProductDetails extends StatefulWidget {
+class _ProductDetails extends StatelessWidget {
   const _ProductDetails({
     required this.product,
     required this.live,
@@ -245,18 +245,9 @@ class _ProductDetails extends StatefulWidget {
   final String pageUrl;
 
   @override
-  State<_ProductDetails> createState() => _ProductDetailsState();
-}
-
-class _ProductDetailsState extends State<_ProductDetails> {
-  var _expanded = false;
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final product = widget.product;
     final description = product.description;
-    final longCopy = description != null && description.length > 140;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,8 +257,8 @@ class _ProductDetailsState extends State<_ProductDetails> {
           runSpacing: 8,
           children: [
             StatusPill(
-              label: widget.live ? 'Live collector' : 'Verified snapshot',
-              color: widget.live ? colors.mint : colors.gold,
+              label: live ? 'Live collector' : 'Verified snapshot',
+              color: live ? colors.mint : colors.gold,
               icon: Icons.check_rounded,
             ),
             if (product.isHealed)
@@ -286,9 +277,9 @@ class _ProductDetailsState extends State<_ProductDetails> {
         Text(
           product.name,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontSize: widget.compact
+                fontSize: compact
                     ? 24
-                    : widget.hero
+                    : hero
                         ? 34
                         : 28,
                 fontWeight: FontWeight.w600,
@@ -300,7 +291,7 @@ class _ProductDetailsState extends State<_ProductDetails> {
         Text(
           product.displayPrice,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontSize: widget.compact ? 22 : 28,
+                fontSize: compact ? 22 : 28,
                 fontWeight: FontWeight.w600,
                 color: colors.gold,
                 height: 1.1,
@@ -309,47 +300,99 @@ class _ProductDetailsState extends State<_ProductDetails> {
         if (description != null) ...[
           const SizedBox(height: 14),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: widget.hero ? 720 : 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  description,
-                  maxLines: widget.hero || _expanded || !longCopy ? null : 3,
-                  overflow: widget.hero || _expanded || !longCopy
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
-                  style: TextStyle(
-                    height: 1.55,
-                    fontSize: 15,
-                    color: colors.body,
-                  ),
-                ),
-                if (longCopy && !widget.hero) ...[
-                  const SizedBox(height: 6),
-                  GestureDetector(
-                    onTap: () => setState(() => _expanded = !_expanded),
-                    child: Text(
-                      _expanded ? 'Show less' : 'Show more',
-                      style: TextStyle(
-                        color: colors.mint,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+            constraints: BoxConstraints(maxWidth: hero ? 720 : 560),
+            child: _ExpandableDescription(
+              text: description,
+              style: TextStyle(
+                height: 1.55,
+                fontSize: 15,
+                color: colors.body,
+              ),
             ),
           ),
         ],
         const SizedBox(height: 18),
         SourceLink(
           label: 'View source page',
-          url: widget.pageUrl.isNotEmpty ? widget.pageUrl : product.url,
+          url: pageUrl.isNotEmpty ? pageUrl : product.url,
           name: product.name,
         ),
       ],
+    );
+  }
+}
+
+class _ExpandableDescription extends StatefulWidget {
+  const _ExpandableDescription({
+    required this.text,
+    required this.style,
+  });
+
+  final String text;
+  final TextStyle style;
+
+  static const collapsedLines = 3;
+
+  @override
+  State<_ExpandableDescription> createState() => _ExpandableDescriptionState();
+}
+
+class _ExpandableDescriptionState extends State<_ExpandableDescription> {
+  var _expanded = false;
+
+  bool _exceedsCollapsedLines(double maxWidth, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: widget.text, style: widget.style),
+      maxLines: _ExpandableDescription.collapsedLines,
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+    )..layout(maxWidth: maxWidth);
+    final overflows = painter.didExceedMaxLines;
+    painter.dispose();
+    return overflows;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final overflows = _exceedsCollapsedLines(
+          constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width,
+          MediaQuery.textScalerOf(context),
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              maxLines: !overflows || _expanded
+                  ? null
+                  : _ExpandableDescription.collapsedLines,
+              overflow: !overflows || _expanded
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+              style: widget.style,
+            ),
+            if (overflows) ...[
+              const SizedBox(height: 6),
+              GestureDetector(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: Text(
+                  _expanded ? 'Show less' : 'Show more',
+                  style: TextStyle(
+                    color: colors.mint,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
