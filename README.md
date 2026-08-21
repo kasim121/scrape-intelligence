@@ -17,15 +17,15 @@ Bright Data Scraper Studio reads public product pages. Flutter shows the structu
 
 **Live scrape** — verified 5-field snapshot from `assets/sample_run.json`. Collector ID is on the dashboard and copyable.
 
-![Live scrape, dark theme](docs/live-scrape-dark.png)
-
-![Live scrape, light theme](docs/live-scrape-light.png)
+Dark | Light
+--- | ---
+![Live scrape, dark theme](docs/live-scrape-dark.png) | ![Live scrape, light theme](docs/live-scrape-light.png)
 
 **Self-heal** — same collector, 2 fields before and 5 fields after. The Collector ID never changed.
 
-![Self-heal, dark theme](docs/self-heal-dark.png)
-
-![Self-heal, light theme](docs/self-heal-light.png)
+Dark | Light
+--- | ---
+![Self-heal, dark theme](docs/self-heal-dark.png) | ![Self-heal, light theme](docs/self-heal-light.png)
 
 ## Tracks this is built for
 
