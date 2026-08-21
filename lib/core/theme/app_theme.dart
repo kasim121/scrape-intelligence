@@ -84,10 +84,10 @@ ThemeData _buildTheme(AppPalette palette, Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: palette.gold,
         foregroundColor: palette.onGold,
-        disabledBackgroundColor:
-            isDark ? palette.gold.withValues(alpha: 0.22) : palette.gold,
-        disabledForegroundColor:
-            isDark ? palette.gold : palette.onGold,
+        disabledBackgroundColor: palette.gold.withValues(
+          alpha: isDark ? 0.22 : 0.14,
+        ),
+        disabledForegroundColor: isDark ? palette.gold : palette.muted,
         minimumSize: const Size.fromHeight(50),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),

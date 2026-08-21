@@ -180,7 +180,7 @@ class _RunPanel extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 12),
-        const _TokenHint(),
+        _TokenHint(hasSnapshot: state.showsSnapshot),
         if (state.error != null) ...[
           const SizedBox(height: 12),
           _ErrorCard(message: state.error!),
@@ -335,17 +335,6 @@ class _TargetChip extends StatelessWidget {
                       ),
                     )
                   : Text(item.name, style: labelStyle),
-              if (item.alert) ...[
-                const SizedBox(width: 8),
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE25555),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -456,11 +445,18 @@ class _DeveloperDetailsState extends State<_DeveloperDetails> {
 }
 
 class _TokenHint extends StatelessWidget {
-  const _TokenHint();
+  const _TokenHint({required this.hasSnapshot});
+
+  final bool hasSnapshot;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final text = AppConfig.hasToken
+        ? 'A Bright Data token is set for this session. Run collector calls Bright Data for the selected page — the token is never stored in this app.'
+        : hasSnapshot
+            ? 'This is a saved 5-field snapshot. A live scrape needs a Bright Data token — used for that request only and never stored in this app.'
+            : 'This page has no saved snapshot. Add a Bright Data token to run the collector on this URL — used for that request only and never stored.';
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
@@ -479,7 +475,7 @@ class _TokenHint extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This is a saved example, so running it is free and instant. To pull data from a live page, add your Bright Data token first — it’s used for that request only and never stored in this app.',
+              text,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     height: 1.45,
                     color: colors.muted,
@@ -533,7 +529,7 @@ class _PendingTargetCard extends StatelessWidget {
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: canFill ? 720 : 560),
                   child: Text(
-                    'Same collector. This Shopalto page is ready to scrape. The verified snapshot with 5 fields is Aurora Wireless Headphones.',
+                    'No verified snapshot for this page yet. The same collector can scrape it live. Aurora Wireless Headphones is the saved 5-field example.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           height: 1.5,
                           color: colors.body,

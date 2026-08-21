@@ -72,6 +72,14 @@ void main() {
     expect(find.text('Awaiting live run'), findsOneWidget);
     expect(find.text('Pulse Smartwatch'), findsWidgets);
     expect(find.text('Verified snapshot'), findsNothing);
+    expect(
+      find.textContaining('No verified snapshot for this page yet'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('This page has no saved snapshot'),
+      findsOneWidget,
+    );
     expect(find.text('View source page'), findsWidgets);
   });
 
@@ -102,6 +110,20 @@ void main() {
     expect(find.textContaining('AFTER'), findsOneWidget);
     expect(find.text('Saved the fix'), findsOneWidget);
     expect(find.text('c_mt0e2taf22tsir2jsj'), findsOneWidget);
+    expect(
+      find.textContaining('the first template only asked for name and price'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('View raw JSON'));
+    await tester.pump();
+    expect(find.textContaining('https://.../headphones.jpg'), findsNothing);
+    expect(
+      find.textContaining(
+        'https://loremflickr.com/800/800/headphones,audio?lock=0011&v=134',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('compact phone layout still shows core dashboard content', (

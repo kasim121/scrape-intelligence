@@ -5,16 +5,14 @@ class CatalogItem extends Equatable {
     required this.name,
     required this.url,
     required this.imageUrl,
-    this.alert = false,
   });
 
   final String name;
   final String url;
   final String imageUrl;
-  final bool alert;
 
   @override
-  List<Object?> get props => [name, url, imageUrl, alert];
+  List<Object?> get props => [name, url, imageUrl];
 }
 
 const catalog = <CatalogItem>[
@@ -41,7 +39,6 @@ const catalog = <CatalogItem>[
     url: 'https://shopalto.xyz/product/mute-pro-earbuds',
     imageUrl:
         'https://loremflickr.com/800/800/earbuds,wireless?lock=0071&v=134',
-    alert: true,
   ),
   CatalogItem(
     name: 'Hub 9 USB-C Dock',

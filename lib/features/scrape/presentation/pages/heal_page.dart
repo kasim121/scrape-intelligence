@@ -17,14 +17,22 @@ class HealPage extends StatefulWidget {
 class _HealPageState extends State<HealPage> {
   var _showJson = false;
 
+  /// Mirrors `assets/sample_run.json` so the heal tab shows the verified payload.
   static const _after = '''
 [
   {
     "product_name": "Aurora Wireless Headphones",
-    "price": { "value": 172.4, "currency": "USD", "symbol": "\$" },
-    "description": "Over-ear wireless headphones with 40 mm drivers...",
-    "image_url": "https://.../headphones.jpg",
-    "rating": 4.1
+    "price": {
+      "value": 172.4,
+      "currency": "USD",
+      "symbol": "\$"
+    },
+    "description": "Over-ear wireless headphones with 40 mm drivers, 32 hours of battery, and memory-foam cups that disappear on long sessions. Asoft matte finish keeps fingerprints off and the folding hinge makes them easy to toss in a bag.",
+    "image_url": "https://loremflickr.com/800/800/headphones,audio?lock=0011&v=134",
+    "rating": 4.1,
+    "input": {
+      "url": "https://shopalto.xyz/product/aurora-wireless-headphones"
+    }
   }
 ]
 ''';
@@ -52,7 +60,7 @@ class _HealPageState extends State<HealPage> {
         title: 'First run came back incomplete',
         body: 'Only the name and price were captured.',
         callout:
-            'Why: the description, photo, and rating load in after a script runs on the page. The first pass didn’t wait for that, so those fields came back empty.',
+            'Why: the first template only asked for name and price. Heal added description, photo, and rating. The collector ID never changed.',
       ),
       _HealStep(
         n: '3',
