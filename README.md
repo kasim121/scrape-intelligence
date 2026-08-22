@@ -29,9 +29,14 @@ Self-heal (2 fields, then 5 fields, same ID):
 
 ## Commands I used
 
+In this order: login, create, first run (2 fields), heal, second run (5 fields). Same Collector ID after create.
+
 ```bash
+npx -p @brightdata/cli bdata login --api-key YOUR_TOKEN
+npx -p @brightdata/cli bdata scraper create https://shopalto.xyz/product/aurora-wireless-headphones "Extract two fields: product name and price"
 npx -p @brightdata/cli bdata scraper run c_mt0e2taf22tsir2jsj https://shopalto.xyz/product/aurora-wireless-headphones --pretty
 npx -p @brightdata/cli bdata scraper heal c_mt0e2taf22tsir2jsj "Add description, image_url, and rating. Keep product_name and price." --url https://shopalto.xyz/product/aurora-wireless-headphones --auto-approve --auto-save --pretty
+npx -p @brightdata/cli bdata scraper run c_mt0e2taf22tsir2jsj https://shopalto.xyz/product/aurora-wireless-headphones --pretty
 ```
 
 `--auto-save` is needed. Without it, heal preview can look right but `run` still returns only two fields.
