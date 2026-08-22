@@ -1,93 +1,65 @@
 # Scrape Intelligence
 
-A self-healing product-data dashboard for **Into the Scrape-Verse** (WeMakeDevs x Bright Data, 17–23 August 2026).
+Flutter app for the Into the Scrape-Verse hackathon (WeMakeDevs x Bright Data).
 
-Bright Data Scraper Studio reads public product pages. Flutter shows the structured JSON. When the schema had to grow, the scraper healed **in place**. The Collector ID never changed.
+It scrapes one public product page and shows the data as a product card.
 
+**Live:** https://scrape-intel-kasim.web.app
+**Video:** https://youtu.be/3f_5TcSYFqI
 **Collector ID:** `c_mt0e2taf22tsir2jsj`
+**Page:** https://shopalto.xyz/product/aurora-wireless-headphones
 
-## What judges should see
+## What I did
 
-1. **Create + run** — custom Scraper Studio collector, not a pre-built library scraper. `shopalto.xyz` is not in the Bright Data library.
-2. **Self-heal** — started with `product_name` + `price`, healed to also return `description`, `image_url`, and `rating`. Same `c_*` ID.
-3. **Downstream** — this Flutter app triggers `POST /dca/trigger_immediate` and reads `GET /dca/get_result`.
-4. Open the **Self-heal** tab for the before/after JSON.
+Shopalto is not in the Bright Data library, so I made my own collector.
+
+First run I only got name and price. Then I used Scraper Studio to heal the same collector. After heal I also got description, photo, and rating. Same Collector ID. I did not make a new scraper.
+
+The app can call `POST /dca/trigger_immediate` and `GET /dca/get_result`. If there is no API token, it shows the saved result in `assets/sample_run.json`. Open the Self-heal tab to see the before and after JSON.
 
 ## Screenshots
 
-**Live scrape** — verified 5-field snapshot from `assets/sample_run.json`. Collector ID is on the dashboard and copyable.
+Live scrape (5 fields):
 
-Dark | Light
---- | ---
-![Live scrape, dark theme](docs/live-scrape-dark.png) | ![Live scrape, light theme](docs/live-scrape-light.png)
+![Live scrape](docs/live-scrape-dark.png)
 
-**Self-heal** — same collector, 2 fields before and 5 fields after. The Collector ID never changed.
+Self-heal (2 fields, then 5 fields, same ID):
 
-Dark | Light
---- | ---
-![Self-heal, dark theme](docs/self-heal-dark.png) | ![Self-heal, light theme](docs/self-heal-light.png)
+![Self-heal](docs/self-heal-dark.png)
 
-## Tracks this is built for
-
-- **Web-Slinger** — custom Scraper Studio collector, not a library scraper. Collector ID is on the dashboard and copyable.
-- **Spider-Sense** — small layers (config, client, model, UI). HTTP client is disposed. Token never in git. Tests cover the 2-field vs 5-field schema and the heal tab.
-- **Suit-Up** — dark product card, collector banner, heal timeline, iPad-friendly max width, copy ID, honest empty/error states.
-
-## What was generated vs written
-
-Bright Data's AI Agent generated the **scraper template** (via `bdata scraper create` / `heal`). This repository's Flutter code is the product on top: config, HTTP client, dashboard, and heal timeline.
-
-AI coding assistance (Cursor) was used to scaffold the app. The Collector ID, heal loop, and API wiring were verified against live CLI runs.
-
-## Prerequisites
-
-- Flutter 3.35+ / Dart 3.9+ (tested on Flutter 3.47.1 / Dart 3.13.1)
-- Node.js 20+ (only for the Bright Data CLI, via `npx`)
-- A Bright Data account (promo `wemakedevs` in Billing)
-
-## Run the dashboard
+## Commands I used
 
 ```bash
-cd scrape-intelligence
+npx -p @brightdata/cli bdata scraper run c_mt0e2taf22tsir2jsj https://shopalto.xyz/product/aurora-wireless-headphones --pretty
+npx -p @brightdata/cli bdata scraper heal c_mt0e2taf22tsir2jsj "Add description, image_url, and rating. Keep product_name and price." --url https://shopalto.xyz/product/aurora-wireless-headphones --auto-approve --auto-save --pretty
+```
+
+`--auto-save` is needed. Without it, heal preview can look right but `run` still returns only two fields.
+
+## Run the app
+
+```bash
 flutter pub get
 flutter run -d chrome
 ```
 
-Without a token, **Live scrape** still shows the verified snapshot from `assets/sample_run.json`. That is enough for a UI demo.
+That uses the saved snapshot. No token needed.
 
-To scrape live (token stays on your machine, never in git):
+Live scrape (do not commit the token):
 
 ```bash
 flutter run -d chrome --dart-define=BRIGHT_DATA_API_TOKEN=YOUR_TOKEN
 ```
 
-Chrome may block the Bright Data API (CORS). If a live run fails in the browser, use Android:
+Chrome can block the Bright Data API (CORS). If that happens, run on Android instead.
 
-```bash
-flutter run -d android --dart-define=BRIGHT_DATA_API_TOKEN=YOUR_TOKEN
-```
+## AI I used
 
-macOS needs a full Xcode install (`xcodebuild`), not only Command Line Tools.
+Bright Data's AI Agent made the scraper template (`create` / `heal`). I used Cursor to help write the Flutter app. I checked the Collector ID and the live CLI runs myself.
 
-Never commit `YOUR_TOKEN`. The app reads the token from `--dart-define` only.
+## Public data
 
-## Recreate the scraper flow (CLI)
-
-Every command uses `npx`. Do not install the CLI globally.
-
-```bash
-npx -p @brightdata/cli bdata login --api-key YOUR_TOKEN
-npx -p @brightdata/cli bdata scraper create https://shopalto.xyz/product/aurora-wireless-headphones "Extract two fields: product name and price"
-npx -p @brightdata/cli bdata scraper run c_mt0e2taf22tsir2jsj https://shopalto.xyz/product/aurora-wireless-headphones --pretty
-npx -p @brightdata/cli bdata scraper heal c_mt0e2taf22tsir2jsj "Add description, image_url, and rating. Keep product_name and price." --url https://shopalto.xyz/product/aurora-wireless-headphones --auto-approve --auto-save --pretty
-npx -p @brightdata/cli bdata scraper run c_mt0e2taf22tsir2jsj https://shopalto.xyz/product/aurora-wireless-headphones --pretty
-```
-
-If heal preview looks right but `run` still returns two fields, the template was not saved to production. `--auto-save` is required.
-
-## Public data only
-
-Demo target: [shopalto.xyz](https://shopalto.xyz) (hackathon demo store). No login, paywall, or personal data.
+Only [shopalto.xyz](https://shopalto.xyz). No login. No personal data.
 
 ## License
 
